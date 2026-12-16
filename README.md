@@ -116,11 +116,11 @@ To merge a newer Omarchy release and check the result:
 scripts/sync-upstream
 node --test tests/
 omarchy plugin validate .
-qmllint -I "$OMARCHY_PATH/shell" Bar.qml
+/usr/lib/qt6/bin/qmllint -I "$OMARCHY_PATH/shell" Bar.qml
 omarchy restart shell
 ```
 
-The plugin runs inside the Omarchy shell with your user permissions. It makes
+The plugin runs inside the Omarchy shell with your user permissions. The bar makes
 no network requests. `scripts/sync-upstream` downloads the stock bar's source
 from GitHub, and only runs when you run it.
 
