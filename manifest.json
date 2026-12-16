@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "skoom.bar",
+  "name": "Floating Islands Bar",
+  "version": "2.0.0",
+  "author": "skoom",
+  "license": "MIT",
+  "homepage": "https://github.com/skoom21/omarchy-floating-islands",
+  "description": "The Omarchy bar as floating islands: each section is a rounded capsule that grows and shrinks with its widgets. Keeps every stock widget, gesture, and setting.",
+  "kinds": ["bar"],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  }
+}

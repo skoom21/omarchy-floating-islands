@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# Merge a newer Omarchy release of the stock bar into this plugin.
+#
+#   scripts/sync-upstream            the installed Omarchy version
+#   scripts/sync-upstream v4.7.0     a given release
+#
+# UPSTREAM names the release Bar.qml and BarModel.js were last merged from.
+# Both are three-way merged against it, so only the islands changes are
+# carried over. Conflicts are left marked in the files to settle by hand.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+base=$(<UPSTREAM)
+target="${1:-v$(omarchy version | cut -d- -f1)}"
+files=(Bar.qml BarModel.js)
+
+for tag in "$base" "$target"; do
+  [[ $tag =~ ^v[0-9]+(\.[0-9]+)+(-[A-Za-z0-9]+)?$ ]] || { echo "not a release tag: $tag" >&2; exit 1; }
+done
+if [[ $base == "$target" ]]; then
+  echo "Already based on $target"
+  exit 0
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+for tag in "$base" "$target"; do
+  mkdir "$work/$tag"
+  for file in "${files[@]}"; do
+    curl --fail --silent --show-error --max-time 60 --output "$work/$tag/$file" \
+      "https://raw.githubusercontent.com/omacom/omarchy/$tag/shell/plugins/bar/$file"
+  done
+done
+
+conflicts=0
+for file in "${files[@]}"; do
+  git merge-file -L "islands" -L "$base" -L "$target" "$file" "$work/$base/$file" "$work/$target/$file" || conflicts=1
+done
+echo "$target" > UPSTREAM
+
+if (( conflicts )); then
+  echo "Merged $base -> $target with conflicts. Settle the <<<<<<< marks in ${files[*]}."
+  exit 1
+fi
+echo "Merged $base -> $target. Run the checks in the README, then omarchy restart shell."
