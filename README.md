@@ -99,10 +99,19 @@ load, usually after an Omarchy update. This shows why:
 journalctl --user -b -t omarchy-shell | grep skoom.bar
 ```
 
-**The bar is empty after editing `shell.json`.** Some editors empty a file
-before writing it, and the shell can lose track of a replacement bar when it
-reads the file in between. Run `omarchy restart shell`. The `omarchy bar`
-commands don't cause this.
+**The bar is there but has no widgets.** This is an Omarchy bug that affects
+every replacement bar, reported in
+[omacom/omarchy#12516](https://github.com/omacom/omarchy/issues/12516). If the
+shell reads `shell.json` while it is empty, it switches to the stock bar for a
+moment. That removes the replacement bar along with the widgets it was showing,
+so the bar comes back empty. Editors and scripts that write the file in place
+can cause it.
+
+Run `omarchy restart shell` to get the widgets back. To avoid it, change
+settings with the `omarchy bar` commands, or write a new file and move it over
+`shell.json`. Keep a copy of `shell.json` too, since the shell can save its
+defaults over your settings after reading an empty file
+([#12990](https://github.com/omacom/omarchy/issues/12990)).
 
 ## Development
 
